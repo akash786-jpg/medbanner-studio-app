@@ -11,4 +11,5 @@
     <string name="tab_format_theme">Format &amp; Theme</string>
     <string name="export_banner">Export Banner</string>
     <string name="save_project">Save &amp; Sync</string>
+    <string name="default_web_client_id">placeholder_web_client_id</string>
 </resources>
