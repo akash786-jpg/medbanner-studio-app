@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,3 +27,9 @@ jobs:
         with:
           name: 'MedBanner-Studio-APK'
           path: 'app/build/outputs/apk/debug/*.apk'
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: MedBanner Studio v1.0
+          files: app/build/outputs/apk/debug/*.apk
