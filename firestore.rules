@@ -1,0 +1,170 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCategory(cat) {
+      return cat is string && cat in [
+        'GENERAL_PHYSICIAN',
+        'DENTAL_ORTHODONTICS',
+        'CARDIOLOGY_DIAGNOSTICS',
+        'PEDIATRICS_GYNECOLOGY',
+        'OPHTHALMOLOGY_EYECARE',
+        'PHARMACY_PATHOLOGY'
+      ];
+    }
+
+    function isValidAspectRatio(ratio) {
+      return ratio is string && ratio in [
+        'SOCIAL_SQUARE',
+        'SOCIAL_LANDSCAPE',
+        'CHAMBER_SIGNBOARD',
+        'VISITING_CARD',
+        'PRESCRIPTION_HEADER',
+        'PRINT_POSTER'
+      ];
+    }
+
+    // Standalone validation helper for BannerProject
+    function isValidBannerProject(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+             isValidCategory(data.category) &&
+             isValidAspectRatio(data.aspectRatio) &&
+             data.clinicName is string && data.clinicName.size() <= 200 &&
+             data.doctorName is string && data.doctorName.size() <= 200 &&
+             data.qualifications is string && data.qualifications.size() <= 400 &&
+             data.registrationNo is string && data.registrationNo.size() <= 120 &&
+             data.scheduleText is string && data.scheduleText.size() <= 400 &&
+             data.contactText is string && data.contactText.size() <= 250 &&
+             data.addressText is string && data.addressText.size() <= 300 &&
+             data.treatmentsText is string && data.treatmentsText.size() <= 800 &&
+             data.specialtyField1 is string && data.specialtyField1.size() <= 400 &&
+             data.specialtyField2 is string && data.specialtyField2.size() <= 400 &&
+             data.themeColorHex is string && data.themeColorHex.size() >= 4 && data.themeColorHex.size() <= 20 &&
+             data.accentColorHex is string && data.accentColorHex.size() >= 4 && data.accentColorHex.size() <= 20 &&
+             data.backgroundColorHex is string && data.backgroundColorHex.size() >= 4 && data.backgroundColorHex.size() <= 20 &&
+             data.bengaliFont is string && data.bengaliFont.size() >= 1 && data.bengaliFont.size() <= 60 &&
+             data.englishFont is string && data.englishFont.size() >= 1 && data.englishFont.size() <= 60 &&
+             data.layerConfigs is list && data.layerConfigs.size() <= 30 &&
+             (data.layerConfigs.size() == 0 || (data.layerConfigs[0] is string && data.layerConfigs[0].size() <= 600)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // User-scoped BannerProjects subcollection
+    match /users/{userId}/banners/{bannerId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(bannerId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(bannerId) &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'title',
+                         'category',
+                         'aspectRatio',
+                         'clinicName',
+                         'doctorName',
+                         'qualifications',
+                         'registrationNo',
+                         'scheduleText',
+                         'contactText',
+                         'addressText',
+                         'treatmentsText',
+                         'specialtyField1',
+                         'specialtyField2',
+                         'themeColorHex',
+                         'accentColorHex',
+                         'backgroundColorHex',
+                         'bengaliFont',
+                         'englishFont',
+                         'layerConfigs',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'title',
+                         'category',
+                         'aspectRatio',
+                         'clinicName',
+                         'doctorName',
+                         'qualifications',
+                         'registrationNo',
+                         'scheduleText',
+                         'contactText',
+                         'addressText',
+                         'treatmentsText',
+                         'specialtyField1',
+                         'specialtyField2',
+                         'themeColorHex',
+                         'accentColorHex',
+                         'backgroundColorHex',
+                         'bengaliFont',
+                         'englishFont',
+                         'layerConfigs',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       isValidBannerProject(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(bannerId) &&
+                       isValidBannerProject(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title',
+                         'category',
+                         'aspectRatio',
+                         'clinicName',
+                         'doctorName',
+                         'qualifications',
+                         'registrationNo',
+                         'scheduleText',
+                         'contactText',
+                         'addressText',
+                         'treatmentsText',
+                         'specialtyField1',
+                         'specialtyField2',
+                         'themeColorHex',
+                         'accentColorHex',
+                         'backgroundColorHex',
+                         'bengaliFont',
+                         'englishFont',
+                         'layerConfigs',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(bannerId);
+    }
+  }
+}

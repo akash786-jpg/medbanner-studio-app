@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">MedBanner Studio</string>
+    <string name="auth_title">MedBanner Studio</string>
+    <string name="auth_subtitle">Bilingual Bengali &amp; English Medical Banner, Chamber Signboard &amp; Prescription Header Maker</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="dashboard_title">Medical Banner Workspace</string>
+    <string name="tab_smart_form">Smart Form</string>
+    <string name="tab_layers">Layers</string>
+    <string name="tab_typography">Typography</string>
+    <string name="tab_format_theme">Format &amp; Theme</string>
+    <string name="export_banner">Export Banner</string>
+    <string name="save_project">Save &amp; Sync</string>
+</resources>

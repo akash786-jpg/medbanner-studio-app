@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "BannerProject": {
+      "title": "BannerProject",
+      "description": "Represents a layered bilingual medical banner project scoped to a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the owning Google user matching request.auth.uid."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the banner project."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "GENERAL_PHYSICIAN",
+            "DENTAL_ORTHODONTICS",
+            "CARDIOLOGY_DIAGNOSTICS",
+            "PEDIATRICS_GYNECOLOGY",
+            "OPHTHALMOLOGY_EYECARE",
+            "PHARMACY_PATHOLOGY"
+          ],
+          "description": "Medical specialty category determining the smart form schema."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": [
+            "SOCIAL_SQUARE",
+            "SOCIAL_LANDSCAPE",
+            "CHAMBER_SIGNBOARD",
+            "VISITING_CARD",
+            "PRESCRIPTION_HEADER",
+            "PRINT_POSTER"
+          ],
+          "description": "Aspect ratio preset of the canvas."
+        },
+        "clinicName": {
+          "type": "string",
+          "description": "Clinic, hospital, diagnostic center, or pharmacy name."
+        },
+        "doctorName": {
+          "type": "string",
+          "description": "Primary physician, surgeon, or specialist name."
+        },
+        "qualifications": {
+          "type": "string",
+          "description": "Degrees, fellowships, and academic designations."
+        },
+        "registrationNo": {
+          "type": "string",
+          "description": "BMDC registration or drug license number."
+        },
+        "scheduleText": {
+          "type": "string",
+          "description": "Chamber visiting days and consultation timing."
+        },
+        "contactText": {
+          "type": "string",
+          "description": "Appointment hotline and emergency phone numbers."
+        },
+        "addressText": {
+          "type": "string",
+          "description": "Chamber or clinic physical address."
+        },
+        "treatmentsText": {
+          "type": "string",
+          "description": "Newline-separated list of treatments, procedures, or diagnostic services."
+        },
+        "specialtyField1": {
+          "type": "string",
+          "description": "Category-specific primary field (e.g., Diagnostic Modalities or Sterilization Badge)."
+        },
+        "specialtyField2": {
+          "type": "string",
+          "description": "Category-specific secondary field (e.g., Emergency/Delivery Hotline or Report Timing)."
+        },
+        "themeColorHex": {
+          "type": "string",
+          "description": "Primary hex color of the banner template."
+        },
+        "accentColorHex": {
+          "type": "string",
+          "description": "Accent badge hex color of the banner template."
+        },
+        "backgroundColorHex": {
+          "type": "string",
+          "description": "Canvas background hex color."
+        },
+        "bengaliFont": {
+          "type": "string",
+          "description": "Selected Bengali font family identifier."
+        },
+        "englishFont": {
+          "type": "string",
+          "description": "Selected English font family identifier."
+        },
+        "layerConfigs": {
+          "type": "array",
+          "description": "Bounded list of up to 30 encoded layer descriptor strings."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "category",
+        "aspectRatio",
+        "clinicName",
+        "doctorName",
+        "qualifications",
+        "registrationNo",
+        "scheduleText",
+        "contactText",
+        "addressText",
+        "treatmentsText",
+        "specialtyField1",
+        "specialtyField2",
+        "themeColorHex",
+        "accentColorHex",
+        "backgroundColorHex",
+        "bengaliFont",
+        "englishFont",
+        "layerConfigs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/banners/{bannerId}": {
+      "schema": {
+        "$ref": "#/entities/BannerProject"
+      },
+      "description": "User-scoped medical banner projects synced with local Room offline cache."
+    }
+  }
+}

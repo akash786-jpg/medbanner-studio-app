@@ -1,0 +1,6 @@
+{
+  "name": "MedBanner Studio",
+  "description": "Custom bilingual medical banner, chamber signboard, and prescription header maker with layered canvas editing and smart specialty forms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
